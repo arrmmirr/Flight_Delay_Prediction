@@ -2,7 +2,7 @@ pandas
 numpy
 requests
 beautifulsoup4
-scikit-learn==1.9.1
+scikit-learn==1.10.0
 joblib
 matplotlib
 seaborn
