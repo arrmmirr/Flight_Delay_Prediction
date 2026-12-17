@@ -4,7 +4,8 @@
 
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://flightdelayml.streamlit.app/)
 
-An end-to-end machine learning pipeline that collects live aviation, meteorological, and airport infrastructure data across **12 major US airport hubs** to predict flight delay and slow-block risk in real time.
+An university-educational purpose end-to-end machine learning pipeline that collects live aviation, meteorological, and airport infrastructure data across **12 major US airport hubs** to predict flight delay and slow-block risk in real time. 
+Made by Armen Mirzoyan, Hovsep Stepanyan within the framework of "Algorithms and Programming Languages" course. (French University in Armenia)
 
 🔗 **Live Interactive Web App:** [https://flightdelayml.streamlit.app/](https://flightdelayml.streamlit.app/)
 
