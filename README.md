@@ -10,6 +10,7 @@ This project was developed as part of the Machine Learning course at the **Frenc
 
 [![GitHub](https://img.shields.io/badge/GitHub-View%20Repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/arrmmirr/Flight_Delay_Prediction)
 [![Google Colab](https://img.shields.io/badge/Google%20Colab-Open%20Notebook-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)](https://colab.research.google.com/drive/1c9nngwIejcL-hS-kKmOBK4cCe2zqDdWP)
+[![Presentation](https://img.shields.io/badge/Presentation-View%20Slides-F4B400?style=for-the-badge&logo=microsoftpowerpoint&logoColor=white)](https://docs.google.com/presentation/d/1eYNT64iVfN_sUcJo3u-Oe9F1fbAcSn8r/edit?slide=id.p1#slide=id.p1)
 [![Streamlit](https://img.shields.io/badge/Streamlit-Live%20Demo-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://flightdelayml.streamlit.app)
 
 <br>
