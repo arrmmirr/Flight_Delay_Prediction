@@ -1,318 +1,481 @@
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1RKp5bA-wdBolzYfxIgpxYrDFeZ-iEAHG)
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://flightdelayml.streamlit.app/)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10.0-F7931E?logo=scikitlearn&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-Deployed-FF4B4B?logo=streamlit&logoColor=white)
+<div align="center">
 
-# ✈️ US Hub Flight Delay & Slow-Block Risk Predictor
+# ✈️ Commercial Flight Delay Risk Prediction
 
-An end-to-end machine learning pipeline that ingests multi-source aviation, meteorological, and airport infrastructure data across **12 major US airport hubs** to predict pre-flight delay and slow-block disruption risk in real time.
+### A Machine Learning & Multi-Source Aviation Analysis Project
 
-🔗 **Live Interactive Web App:** [https://flightdelayml.streamlit.app/](https://flightdelayml.streamlit.app/)  
-📓 **One-Click Colab Notebook:** [Open in Google Colab](https://colab.research.google.com/drive/1RKp5bA-wdBolzYfxIgpxYrDFeZ-iEAHG)  
-📄 **Technical Report:** [`reports/technical_report.md`](reports/technical_report.md)
+*Predicting pre-takeoff flight disruptions across major U.S. hub airports through multi-source data collection and supervised machine learning.*
+
+This project was developed as part of the Machine Learning course at the **French University in Armenia (UFAR)**, under the academic supervision of [Dr. Varazdat Avetisyan](https://www.linkedin.com/in/varazdat-avetisyan-phd-66346650/), [Varuzhan Baghdasaryan](https://www.linkedin.com/in/varuzhan-baghdasaryan-74b064147/)
+
+[![GitHub](https://img.shields.io/badge/GitHub-View%20Repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/arrmmirr/Flight_Delay_Prediction)
+[![Google Colab](https://img.shields.io/badge/Google%20Colab-Open%20Notebook-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)](https://colab.research.google.com/drive/1c9nngwIejcL-hS-kKmOBK4cCe2zqDdWP)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Live%20Demo-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://flightdelayml.streamlit.app)
+
+<br>
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
+![Scikit-learn](https://img.shields.io/badge/Scikit--learn-1.10.0-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white)
+![Machine Learning](https://img.shields.io/badge/Machine%20Learning-Classification-8B5CF6?style=flat-square)
+
+---
+
+[Overview](#-project-overview) •
+[Dataset](#-dataset) •
+[Methodology](#-methodology) •
+[Models](#-machine-learning-models) •
+[Evaluation](#-model-evaluation) •
+[Installation](#-getting-started)
+
+</div>
+
+*p.s. data scraped from [FlightAware](https://www.flightaware.com/), [NOAA Aviation Weather Center (METAR)](https://aviationweather.gov/), and [Wikipedia](https://en.wikipedia.org/)*
+
+---
+
+## 📖 Project Overview
+
+Commercial flight delays and disruptions ripple rapidly through major hub airports, disrupting gate assignments, airline schedules, and passenger connections. Rather than downloading a static historical Kaggle CSV with fixed airports and dates, this project builds a custom three-source ingestion pipeline to collect live airport flight boards, weather reports, and airport infrastructure metadata.
+
+This project develops an end-to-end machine learning pipeline to flag whether a flight is likely to experience a disruption before takeoff, pairing multi-source scraping, leak-free preprocessing, stratified cross-validation, model comparison, alert-threshold optimization, and live web deployment.
+
+> **Research Question:** Can machine learning warn about a commercial flight disruption before takeoff using real-time single-hub flight boards, local weather reports, and airport infrastructure data?
+
+---
+
+## 🎯 Project Objectives
+
+- Build an automated multi-source data pipeline combining flight boards, weather observations, and airport infrastructure metadata.
+- Analyze how adverse weather (precipitation, temperature–dew point spread) and peak departure windows relate to disruption rates.
+- Prevent data leakage by fitting all preprocessing transformations inside a single Scikit-learn pipeline used identically for training and inference.
+- Train and compare five supervised classification algorithms using 5-fold stratified cross-validation and an unseen test split.
+- Optimize the decision threshold on out-of-fold probabilities to balance false alarms against missed disruptions.
+- Document tree-ensemble behavior and real-world deployment constraints honestly, including single-hub visibility limits.
+- Deploy the trained pipeline as an interactive, publicly accessible Streamlit web application.
 
 ---
 
 ## 📑 Table of Contents
 
 - [Project Overview](#-project-overview)
-- [System Architecture](#-system-architecture)
-- [Data Sources & Schema](#-data-sources--schema)
+- [Project Objectives](#-project-objectives)
+- [Dataset](#-dataset)
+- [Technology Stack](#-technology-stack)
+- [Methodology](#-methodology)
 - [Exploratory Data Analysis](#-exploratory-data-analysis)
-- [Modeling Pipeline & Benchmarks](#-modeling-pipeline--benchmarks)
-- [Threshold Calibration](#-threshold-calibration)
-- [Interactive Web Application](#-interactive-web-application)
-- [Repository Structure](#-repository-structure)
+- [Statistical Analysis](#-statistical-analysis)
+- [Feature Engineering](#-feature-engineering)
+- [Machine Learning Models](#-machine-learning-models)
+- [Hyperparameter & Threshold Optimization](#-hyperparameter--threshold-optimization)
+- [Model Evaluation](#-model-evaluation)
+- [Model Explainability](#-model-explainability)
+- [Project Outputs](#-project-outputs)
+- [Business Applications](#-business-applications)
 - [Getting Started](#-getting-started)
-- [Deployment Notes & Troubleshooting](#-deployment-notes--troubleshooting)
-- [Limitations & Roadmap](#-limitations--roadmap)
-- [Authors](#-authors)
+- [Reproducibility](#-reproducibility)
+- [Limitations and Future Work](#-limitations-and-future-work)
+- [References](#-references)
 
 ---
 
-## 📌 Project Overview
+## 📊 Dataset
 
-Flight delays propagate quickly through busy hub networks, disrupting gate assignments, schedules, and passenger connections. Rather than training on a static pre-cleaned CSV, this project implements a reproducible end-to-end engineering workflow from raw web ingestion to live deployment:
-
-- **Problem Formulation:** Binary classification (`is_delayed` ∈ `{0, 1}`) predicting whether a flight experiences a disruption before takeoff.
-- **Disruption Target (`is_delayed = 1`):** Flags both **reported disruptions** and **slow-block flights** taking at least **12 minutes** longer than the normal (median) duration for their route.
-- **Class Imbalance:** Out of **4,350** unique flights, **582 (13.4%)** meet the disruption criteria and **3,768 (86.6%)** are on time.
-
-### Pipeline Stages
-
-1. **Multi-Source Data Ingestion (`scripts/collect_data.py`):** Automated, deduplicated collection across FlightAware, NOAA Aviation Weather (METAR), and Wikipedia into `data/raw/`.
-2. **Weather Alignment, Feature Engineering & EDA (`notebooks/01_scraping_and_eda.ipynb`):** Joins each flight with its matched hourly METAR observation, computes thermodynamic dewpoint spread (`temp_c - dewpoint_c`), tags peak local hours and international routes, and outputs `data/processed/master_flight_dataset.csv`.
-3. **Model Benchmarking & Calibration (`notebooks/02_model_training_and_evaluation.ipynb`):** Compares five classifier families inside a leak-free `scikit-learn` pipeline using 5-fold stratified cross-validation, selects the top model, calibrates the alert probability threshold, and serializes the bundle to `models/best_flight_delay_model.joblib`.
-4. **Cloud Deployment (`app.py`):** Serves real-time risk predictions and hub metadata through an interactive Streamlit interface.
-
----
-
-## 🏗️ System Architecture
-
-```text
-┌───────────────────────────┐   ┌────────────────────────────┐   ┌───────────────────────────┐
-│        FlightAware        │   │  NOAA Aviation Weather     │   │         Wikipedia         │
-│  Live Boards (12 US Hubs) │   │   Hourly METAR Reports     │   │ Elevation & Runway Specs  │
-└─────────────┬─────────────┘   └─────────────┬──────────────┘   └─────────────┬─────────────┘
-              │                               │                                │
-              └───────────────────────────────┼────────────────────────────────┘
-                                              ▼
-                               scripts/collect_data.py
-                              (Deduplicated Ingestion)
-                                              ▼
-                 data/raw/{raw_flights, raw_weather, raw_airports}.csv
-                                              ▼
-                         notebooks/01_scraping_and_eda.ipynb
-                   (Hourly Join • Feature Engineering • EDA)
-                                              ▼
-                      data/processed/master_flight_dataset.csv
-                         (4,350 rows × 16 columns)
-                                              ▼
-                  notebooks/02_model_training_and_evaluation.ipynb
-           (ColumnTransformer → 172 features • 5-Fold Stratified CV • Tuning)
-                                              ▼
-                     models/best_flight_delay_model.joblib
-                   (Pipeline + airports_ref + 0.5711 Threshold)
-                                              ▼
-                          app.py (Streamlit Cloud)
-                       [https://flightdelayml.streamlit.app/](https://flightdelayml.streamlit.app/)
-```
-
----
-
-## 🗂️ Data Sources & Schema
-
-### Covered Hubs (12 Major US Airports)
+Instead of using a static pre-packaged dataset, the project constructs **`master_flight_dataset.csv`** across **12 major U.S. hub airports**:
 
 `ATL` · `BOS` · `CLT` · `DEN` · `DFW` · `EWR` · `JFK` · `LAX` · `MIA` · `ORD` · `SEA` · `SFO`
 
-### Public Sources
+| Attribute | Description |
+|---|---|
+| Total observations | 4,350 flight records |
+| Total columns | 16 columns (15 model inputs + 1 target) |
+| Problem type | Binary classification |
+| Target variable | `is_delayed` |
+| Target class 0 (On time) | 3,768 flights (86.6%) |
+| Target class 1 (Disruption) | 582 flights (13.4%) |
+| Slow-block duration rule | Flights taking ≥ 12 minutes longer than the route median duration |
+| Coverage | 12 major U.S. commercial hub airports |
+| Prediction time | Pre-takeoff (single-hub snapshot) |
 
-| Source | Raw Output | Information Collected |
-| :--- | :--- | :--- |
-| **FlightAware** | `data/raw/raw_flights.csv` | Airline ICAO prefix, aircraft type, board category (`Arrivals`, `Departures`, `En Route/Scheduled`, `Scheduled Departures`), local times, and status |
-| **NOAA Aviation Weather (METAR)** | `data/raw/raw_weather.csv` | **589** matched hourly surface observations: sustained wind, wind gusts, temperature, dewpoint, and active precipitation (`RA`/`SN`/`TS`) |
-| **Wikipedia** | `data/raw/raw_airports.csv` | Physical hub specifications: field elevation (ft) and runway count |
+### Dataset Sources
 
-### Dataset Summary
+[![FlightAware](https://img.shields.io/badge/FlightAware-Live%20Boards-002B5C?style=for-the-badge&logoColor=white)](https://www.flightaware.com/)
+[![NOAA METAR](https://img.shields.io/badge/NOAA-METAR%20Weather-0077C8?style=for-the-badge&logoColor=white)](https://aviationweather.gov/)
+[![Wikipedia](https://img.shields.io/badge/Wikipedia-Airport%20Metadata-000000?style=for-the-badge&logo=wikipedia&logoColor=white)](https://en.wikipedia.org/)
 
-- **Total Unique Flights:** `4,350` deduplicated records
-- **Matched Hourly METAR Reports:** `589`
-- **Target Split:** `582` disrupted (`13.4%`) / `3,768` on-time (`86.6%`)
-- **Columns:** `16` total (`15` input features + `1` binary target)
+The pipeline automatically collects, cleans, and joins records from three independent public sources:
 
-### Feature Schema (`master_flight_dataset.csv`)
+1. **FlightAware Live Airport Boards** — airline, aircraft type, board type, scheduled/actual flight times, and reported flight status.
+2. **NOAA Aviation Weather METAR Reports** — wind speed, wind gusts, temperature, dew point, and active precipitation (rain/snow).
+3. **Wikipedia Airport Pages** — static airport elevation and active runway counts stored in `airports_ref`.
 
-| Column | Type | Role | Description |
-| :--- | :--- | :--- | :--- |
-| `hub_iata` | Categorical | Input | US hub airport IATA code (12 hubs) |
-| `airline_code` | Categorical | Input | Airline ICAO prefix (e.g., `AAL`, `DAL`, `UAL`, `SWA`, `JBU`, `OTHER`) |
-| `aircraft_type` | Categorical | Input | ICAO aircraft type designator (e.g., `A21N`, `B738`, `CRJ9`, `E75L`, `BCS3`) |
-| `board_type` | Categorical | Input | Flight board category (`Arrivals`, `Departures`, `En Route/Scheduled`, `Scheduled Departures`) |
-| `dep_hour_local` | Numeric | Input | Local departure/scheduled hour (`0`–`23`) |
-| `is_peak_hour` | Binary | Input | `1` if `14 <= dep_hour_local <= 21` (`14:00–21:59` local time), else `0` |
-| `is_international` | Binary | Input | `1` for international routes (4-letter ICAO indicator), else `0` |
-| `wind_kt` | Numeric | Input | Sustained surface wind speed in knots |
-| `gust_kt` | Numeric | Input | Peak wind gust speed in knots |
-| `temp_c` | Numeric | Input | Surface air temperature (°C) |
-| `dewpoint_c` | Numeric | Input | Surface dewpoint temperature (°C) |
-| `temp_dew_spread` | Numeric | Input | Engineered moisture gap (`temp_c - dewpoint_c`, °C) |
-| `has_precip` | Binary | Input | `1` if METAR flags active precipitation (`RA`/`SN`/`TS`), else `0` |
-| `elevation_ft` | Numeric | Input | Hub airport field elevation in feet |
-| `runway_count` | Numeric | Input | Scraped airport runway count |
-| `is_delayed` | Binary | **Target** | `1` = reported disruption or ≥12 min slow-block flight; `0` = on time |
+### External Data Collection
+
+All external data is retrieved programmatically via `requests` and parsed with `BeautifulSoup` / structured METAR API responses inside the project notebook, merging real-time operational schedules with airport-matched meteorological reports and infrastructure capacity into `master_flight_dataset.csv`.
 
 ---
 
-## 📊 Exploratory Data Analysis
+## 🛠 Technology Stack
 
-Univariate disruption rates highlight how meteorological stress and peak scheduling elevate delay likelihood above the overall dataset baseline:
-
-| Condition | Flights (`n`) | Disruption Rate | Delta vs. Baseline |
-| :--- | :---: | :---: | :---: |
-| **Overall Dataset Baseline** | 4,350 | **13.4%** | — |
-| **Peak Local Hours (`14:00–21:59`)** | 741 | **15.1%** | +1.7 pp |
-| **Low Temp–Dewpoint Spread (`≤ 1 °C`)** | 461 | **15.6%** | +2.2 pp |
-| **Active Precipitation (METAR `RA`/`SN`/`TS`)** | 314 | **17.5%** | +4.1 pp |
-
-> *Note: Condition subgroups overlap (for example, peak-hour flights can coincide with active precipitation or near-saturated air).*
-
-<!-- Uncomment once committed to reports/figures/:
-![Exploratory Data Analysis Summary](reports/figures/eda_summary.png)
--->
+| Technology | Purpose |
+|---|---|
+| Python | Core programming language |
+| Pandas | Tabular ingestion, joining, and preprocessing |
+| NumPy | Numerical computations and route-duration calculations |
+| Matplotlib | Evaluation charts and diagnostic plotting |
+| Seaborn | Statistical visualization |
+| Scikit-learn (`1.10.0`) | Unified preprocessing pipelines, classifiers, CV, and metrics |
+| Requests | HTTP retrieval for FlightAware, NOAA METAR, and Wikipedia |
+| BeautifulSoup | HTML parsing of flight boards and Wikipedia airport pages |
+| Joblib | Serialization of the pipeline, `airports_ref`, and cutoff |
+| Streamlit | Interactive web application deployment (`flightdelayml.streamlit.app`) |
+| Google Colab | Cloud development, scraping execution, and experimentation |
+| Jupyter Notebook | Reproducible research documentation |
 
 ---
 
-## 🤖 Modeling Pipeline & Benchmarks
+## 🔬 Methodology
 
-### Leak-Free Preprocessing & Validation
+The project follows a structured, end-to-end machine learning workflow from live scraping to cloud deployment.
 
-- **Split:** Stratified 80/20 holdout split — **3,480** training records and **870** unseen test records (`116` disruptions / `754` normal flights).
-- **Cross-Validation:** 5-fold stratified cross-validation (`is_delayed` strictly separated before transformation).
-- **Pipeline (`ColumnTransformer`):**
-  - `StandardScaler` fit per fold on the **11** numeric/binary features.
-  - `OneHotEncoder` on the **4** categorical features, grouping rare categories appearing **fewer than 3 times**.
-  - Transforms the **15** raw input columns into **172** model features.
+```mermaid
+flowchart TD
+    A[3-Source Data Collection<br/>FlightAware · NOAA METAR · Wikipedia] --> B[Data Integration<br/>master_flight_dataset.csv]
+    B --> C[Target Labeling & Cleaning<br/>is_delayed & ≥12 min Rule]
+    C --> D[Data Leakage Audit<br/>15 Pre-Takeoff Inputs]
+    D --> E[Stratified 80/20 Split<br/>3,480 Train · 870 Test]
+    E --> F[Exploratory Data Analysis<br/>Weather & Peak-Hour Rates]
+    F --> G[Unified ColumnTransformer<br/>StandardScaler + OneHotEncoder]
+    G --> H[5-Fold Stratified CV<br/>5 Candidate Classifiers]
+    H --> I[Model Selection<br/>Random Forest · 200 Trees]
+    I --> J[OOF Threshold Optimization<br/>0.50 → 0.5711]
+    J --> K[Final Test Evaluation<br/>870 Unseen Flights]
+    K --> L[Ensemble Inspection & Error Analysis]
+    L --> M[Joblib Export & Streamlit Deployment<br/>scikit-learn==1.10.0]
 
-### Five-Model Comparison
+    style A fill:#2563eb,color:#fff
+    style E fill:#7c3aed,color:#fff
+    style H fill:#0891b2,color:#fff
+    style K fill:#ea580c,color:#fff
+    style M fill:#16a34a,color:#fff
+```
 
-| Model | 5-Fold CV ROC-AUC | Test ROC-AUC | Avg. Precision (PR-AUC) | F1 @ 0.50 Cutoff | Notes |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Random Forest (Selected)** | **0.6928** | **0.6985** | **0.2578** | **0.3210** | Best ranking & balanced probability separation |
-| RBF SVM | — | 0.6915 | — | 0.0000 | Close second in ROC-AUC (`−0.0070`), misses positives at `0.50` |
-| Gradient Boosting | — | 0.682 | — | 0.0328 | Competitive tree ensemble baseline |
-| Decision Tree | — | 0.6743 | — | — | Interpretable single-tree baseline |
-| L2 Logistic Regression | — | 0.6393 | — | — | Regularized linear baseline |
+### Data Cleaning and Preprocessing
 
-### Why Random Forest Works Here
+All trainable preprocessing steps live inside a single Scikit-learn `ColumnTransformer` + `Pipeline` so each cross-validation fold fits its own scaler and encoder strictly on training data:
 
-The selected **Random Forest** averages **200 decorrelated trees**, each trained on a bootstrap sample and evaluating $\sqrt{172} \approx 13$ randomly selected features per split. Ensembling reduces prediction variance according to:
+- Strict separation of the target column (`is_delayed`) from the 15 input features.
+- Route-level duration labeling flagging flights ≥ 12 minutes slower than the normal (median) route time.
+- **`StandardScaler`** applied to the **11 numerical and binary features** (weather metrics, local hour, airport capacity, and route indicator).
+- **`OneHotEncoder`** applied to the **4 categorical features** (hub, airline, aircraft type, flight board type), grouping rare categories occurring fewer than **3 times**.
+- Expansion from **15 raw input columns** to **172 encoded model features** prior to classification.
+
+### Data Splitting Strategy
+
+The dataset is divided using a **stratified 80/20 train–test split**, preserving the **13.4%** disruption rate across both partitions. Cross-validation and threshold selection operate strictly within the training split.
+
+| Partition | Flights | Proportion | Class Balance | Purpose |
+|---|---:|---:|---|---|
+| Training set | 3,480 | 80% | Stratified (~13.4% positive) | 5-fold stratified CV, model selection, OOF threshold tuning |
+| Test set | 870 | 20% | 116 disrupted / 754 normal | Independent final evaluation |
+
+```mermaid
+pie showData
+    title Dataset Partitioning (4,350 Flights)
+    "Training (5-Fold Stratified CV)" : 80
+    "Held-Out Test" : 20
+```
+
+---
+
+## 📈 Exploratory Data Analysis
+
+Exploratory analysis compares disruption frequency across key operational and meteorological regimes relative to the **13.4%** dataset baseline (**582 / 4,350 flights**):
+
+| Condition | Subset Size | Disruption Rate | Change vs. 13.4% Baseline |
+|---|---:|---:|---:|
+| Overall dataset baseline | 4,350 flights | 13.4% | — |
+| Peak local hours (`14:00–21:59`) | 741 flights | 15.1% | +1.7 pp |
+| Temperature–dew point spread ≤ 1°C | 461 flights | 15.6% | +2.2 pp |
+| Active precipitation (METAR rain/snow) | 314 flights | 17.5% | +4.1 pp |
+
+*Note: These weather and timing groups overlap with one another (e.g., a flight can depart during peak afternoon hours while active precipitation is reported).*
+
+### Visualization Techniques
+
+| Visualization | Purpose |
+|---|---|
+| Bar charts | Compare disruption rates across weather conditions, peak hours, and hubs |
+| Distribution plots | Inspect flight durations relative to route medians and temperature/dew-point spreads |
+| ROC & Precision–Recall curves | Compare ranking quality across all five classifiers under class imbalance |
+| Confusion matrices | Compare false alarms and missed disruptions at `0.50` vs. `0.5711` |
+| Threshold performance curves | Inspect precision, recall, and F1 trade-offs on out-of-fold probabilities |
+
+---
+
+## 📐 Statistical Analysis
+
+To quantify practical operational signal under a **13.4% minority-class imbalance**, disruption rates across defined meteorological and scheduling strata are evaluated directly against the dataset baseline:
+
+| Factor Analyzed | Comparison Criterion | Observed Effect |
+|---|---|---|
+| Active precipitation | METAR rain/snow flag vs. baseline | Raises disruption rate from **13.4% → 17.5%** (314 flights) |
+| Air saturation proximity | Temperature–dew point spread ≤ 1°C vs. baseline | Raises disruption rate from **13.4% → 15.6%** (461 flights) |
+| Hub peak banking hours | `14:00–21:59` local time vs. baseline | Raises disruption rate from **13.4% → 15.1%** (741 flights) |
+| Route duration baseline | Flight time vs. route median | Labels unusually slow flights (≥ **12 minutes** over median) as disruptions |
+
+Because operational factors overlap and unobserved upstream causes exist, observed subgroup associations are not interpreted as evidence of direct causation.
+
+---
+
+## ⚙️ Feature Engineering
+
+The model consumes **15 input features** drawn from the 16-column `master_flight_dataset.csv` table, transforming them into **172 numeric features** inside the Scikit-learn `ColumnTransformer`:
+
+| Feature Group | Count | Input Type | Transformation | Contents |
+|---|---:|---|---|---|
+| Weather & atmospheric | Numerical & binary | Continuous / binary | `StandardScaler` | Wind speed, wind gusts, temperature, dew point, active precipitation |
+| Temporal & route context | Included in 11 numeric/binary | Numerical / binary | `StandardScaler` | Local time and route indicator flag |
+| Airport infrastructure | Included in 11 numeric/binary | Numerical | `StandardScaler` | Airport elevation and runway count (`airports_ref`) |
+| Operational identifiers | 4 categorical | Nominal | `OneHotEncoder` (rare < 3 grouped) | Hub airport, airline, aircraft type, flight board type |
+
+### Data Leakage Prevention
+
+- The target column **`is_delayed`** is stripped completely before constructing the feature matrix and fitting any transformer.
+- **`StandardScaler`** and **`OneHotEncoder`** are fit independently inside every training fold rather than on the full dataset, ensuring unseen validation/test distributions and rare categories never leak into training.
+- Only one unified pipeline object is exported into `best_flight_delay_model.joblib`, eliminating training–serving skew between the Colab notebook and the Streamlit app.
+
+---
+
+## 🤖 Machine Learning Models
+
+Five supervised classification algorithms were trained on **3,480 flights** (5-fold stratified CV) and evaluated on **870 unseen test flights** using the identical preprocessing pipeline:
+
+| Model | Approach | CV ROC-AUC | Test ROC-AUC | Test Avg. Precision | Test F1 (0.50 cutoff) |
+|---|---|---:|---:|---:|---:|
+| **Random Forest (200 trees)** | Bagged tree ensemble | **0.6928** | **0.6985** | **0.2578** | **0.3210** |
+| SVM (RBF Kernel) | Nonlinear margin classifier | — | 0.6915 | — | 0.0000 |
+| Gradient Boosting | Sequential boosted trees | — | — | — | 0.0328 |
+| Decision Tree | Single rule-based tree | — | 0.6743 | — | — |
+| Logistic Regression (L2) | Regularized linear baseline | — | 0.6393 | — | — |
+
+*Cells marked `—` denote metrics not highlighted in the final model-comparison summary; full per-model outputs are generated when executing the Colab notebook.*
+
+### How 200 Trees Make One Score
+
+Each tree in the winning Random Forest trains on a bootstrap sample of training flights and inspects approximately $\sqrt{p}$ random features per split — for **172** encoded columns, that equals **13 random features per split**. Individual tree predictions vary widely across samples (for example, `42.3%`, `77.8%`, and `66.7%` on a test JFK AAL Airbus A21N departure at `17:00`), and averaging all **200 trees** yields a single ensemble probability (`57.3%`).
+
+Ensemble variance follows:
 
 $$\mathrm{Var}(\hat{f}) = \rho\sigma^2 + \frac{1 - \rho}{B}\sigma^2$$
 
-where $B = 200$ is the number of trees, $\sigma^2$ is single-tree variance, and $\rho$ is the pairwise correlation between trees. Lowering $\rho$ through feature subsampling improves generalization across mixed hub, airline, aircraft, and weather interactions.
+where $B = 200$ is the number of trees, $\sigma^2$ is the variance of a single tree, and $\rho$ is the pairwise correlation between trees. Lowering tree similarity ($\rho$) via feature subsampling enables averaging to reduce variance without inflating bias.
 
-<!-- Uncomment once committed to reports/figures/:
-![Model Comparison](reports/figures/model_comparison.png)
--->
+### Model Selection
 
----
-
-## 🎯 Threshold Calibration
-
-Because disruptions represent only **13.4%** of flights, an uncalibrated `0.50` cutoff produces excessive false alarms. The operating alert threshold was tuned by **maximizing F1 on out-of-fold training predictions subject to at least 35% recall**, yielding **`0.5711`**.
-
-### Holdout Test Set Trade-Off (`n = 870`: `116` Disruptions, `754` Normal)
-
-| Metric | Default Cutoff (`0.50`) | Calibrated Cutoff (`0.5711`) | Change |
-| :--- | :---: | :---: | :---: |
-| **True Positives (Caught Delays)** | 52 | **35** | −17 |
-| **False Positives (False Alarms)** | 156 | **99** | **−57** |
-| **False Negatives (Missed Delays)** | 64 | **81** | +17 |
-| **True Negatives (On-Time Cleared)** | 598 | **655** | +57 |
-| **Precision** | 25.0% | **26.1%** | +1.1 pp |
-| **Recall** | 44.8% | **30.2%** | −14.6 pp |
-| **F1 Score** | 0.321 | **0.280** | −0.041 |
-
-Raising the cutoff to **`0.5711`** eliminates **57 false alarms** while nudging precision upward (`25.0%` → `26.1%`), at the cost of missing **17 additional disruptions** (`81 / 116` missed on the test split).
+**Random Forest (200 trees)** finished first across all reported criteria: highest **5-fold CV ROC-AUC (`0.6928`)**, highest **Test ROC-AUC (`0.6985`)**, outperforming second-place RBF SVM (`0.6915`) by **`0.0070`**, and strongest default-cutoff balance (**F1 = `0.3210`**, compared with `0.0000` for RBF SVM and `0.0328` for Gradient Boosting at `0.50`).
 
 ---
 
-## 🌐 Interactive Web Application
+## 🔍 Hyperparameter & Threshold Optimization
 
-[`app.py`](app.py) loads the self-contained artifact `models/best_flight_delay_model.joblib` (cached via `@st.cache_resource`), which bundles:
+To maximize practical alerting value on an imbalanced target (`13.4%` disruptions), the project combines ensemble regularization settings with out-of-fold decision-threshold calibration:
 
-- The trained `scikit-learn` preprocessing + Random Forest pipeline (`model`)
-- Hub infrastructure lookup table (`airports_ref`: `elevation_ft`, `runway_count`)
-- Evaluation metadata (`model_name`, `test_roc_auc`) and the calibrated cutoff (`threshold = 0.5711`)
-
-### Interactive Inputs
-
-- **Flight & Hub Context:** Hub airport (`hub_iata`), airline ICAO prefix (`airline_code`), aircraft type (`aircraft_type`), flight board category (`board_type`), local departure hour slider (`0–23`, auto-computing `is_peak_hour`), and international route toggle (`is_international`).
-- **Weather Conditions:** Sustained wind (`0–50 kt`), wind gusts (`wind_kt–65 kt`), temperature (`-30` to `45 °C`), dewpoint (`-35` to `40 °C`, auto-computing `temp_dew_spread`), and active METAR precipitation (`No` / `Yes (RA/SN/TS)`).
-
-### Default Example Output
-
-Running the app's default scenario (`JFK`, `AAL`, `A21N`, `Arrivals`, `17:00` local time, `15 °C` temp, `10 °C` dewpoint / `5 °C` spread, `14 kt` wind / `22 kt` gust, no precipitation) produces a predicted delay probability of **`57.3%`**, just above the **`57.1%`** alert threshold — triggering a **`HIGH DELAY RISK`** alert.
+| Component | Configuration / Rule | Detail |
+|---|---|---|
+| Random Forest ensemble | `n_estimators = 200`, `max_features = √p` | 13 random features considered per split across 172 encoded columns |
+| Categorical encoder | Rare-category grouping (`< 3` occurrences) | Consolidates sparse airlines/aircraft to prevent overfitting |
+| Linear baseline | L2-regularized Logistic Regression | Penalized baseline for linear separability benchmarking |
+| Decision threshold search | Maximize OOF F1 with **Recall ≥ 35%** | Computed strictly on out-of-fold training scores; fixed at **`0.5711`** |
 
 ---
 
-## 🗂️ Repository Structure
+## 📉 Model Evaluation
 
-```text
-Flight_Delay_Prediction/
-├── .devcontainer/
-│   └── devcontainer.json                             # VS Code / Codespaces environment config
-├── data/
-│   ├── raw/
-│   │   ├── raw_airports.csv                          # Scraped Wikipedia hub elevation & runway specs
-│   │   ├── raw_flights.csv                           # Raw FlightAware flight board records
-│   │   └── raw_weather.csv                           # Raw NOAA METAR surface observations
-│   └── processed/
-│       └── master_flight_dataset.csv                 # Cleaned 4,350-row × 16-col modeling dataset
-├── models/
-│   └── best_flight_delay_model.joblib                # Serialized pipeline + airports_ref + threshold
-├── notebooks/
-│   ├── 01_scraping_and_eda.ipynb                     # Hourly weather join, feature engineering & EDA
-│   ├── 02_model_training_and_evaluation.ipynb        # 5-model benchmarking, tuning & serialization
-│   └── Flight_Delay_Prediction_OneClickRunner.ipynb  # End-to-end one-click pipeline runner
-├── reports/
-│   └── technical_report.md                           # Full project documentation & technical report
-├── scripts/
-│   └── collect_data.py                               # Append-safe multi-source data collector
-├── app.py                                            # Interactive Streamlit web application
-├── requirements.txt                                  # Python dependencies
-└── README.md
-```
+Because **86.6%** of flights operate without meeting the disruption rule, raw accuracy is misleading. Performance is evaluated using ranking, precision–recall, and alerting metrics across **870 unseen test flights** (**116 disrupted**, **754 normal**):
+
+| Metric | Purpose |
+|---|---|
+| ROC-AUC | Overall class-ranking ability across thresholds (`0.6985` for Random Forest) |
+| Average Precision (PR-AUC) | Summary of precision–recall performance on the 13.4% minority class (`0.2578`) |
+| Precision | Share of raised delay alerts that correspond to real disruptions |
+| Recall | Share of actual disruptions successfully caught before takeoff |
+| F1-score | Harmonic mean balancing alert precision and disruption detection |
+
+### Decision Threshold Optimization (`0.50` → `0.5711`)
+
+Moving the alert cutoff from the default `0.50` to the OOF-selected **`0.5711`** prioritizes reducing false alarms while documenting the exact recall trade-off:
+
+| Metric (Test Set: 870 Flights) | Default Cutoff (`0.50`) | Tuned Cutoff (`0.5711`) | Net Change |
+|---|---:|---:|---:|
+| True Alerts (TP) | 52 | 35 | -17 |
+| False Alarms (FP) | 156 | 99 | **-57 fewer false alarms** |
+| Missed Disruptions (FN) | 64 | 81 | +17 more missed |
+| Precision | 25.0% | **26.1%** | +1.1 pp |
+| Recall | 44.8% | 30.2% | -14.6 pp |
+| F1-score | 0.321 | 0.280 | -0.041 |
+
+### Evaluation Visualizations
+
+The Colab notebook and presentation workflow generate:
+
+- Cross-validated & test ROC-AUC comparisons across all 5 models.
+- Threshold trade-off analysis comparing `0.50` vs. `0.5711` alerts.
+- Conditional disruption-rate comparisons (active precipitation, dew-point spread ≤ 1°C, peak hours).
+- Confusion-matrix counts on the 870 unseen test flights.
+
+### Deployment Troubleshooting (Production Version Skew)
+
+When deploying `best_flight_delay_model.joblib` to Streamlit Cloud, startup initially crashed with a `TypeError` in `Tree.__cinit__` due to a Scikit-learn binary mismatch:
+
+- **Local training environment:** `scikit-learn 1.9.1`
+- **Streamlit Cloud runtime:** `scikit-learn 1.10.0` on **Python 3.14**
+- **Fix:** Pinned **`scikit-learn==1.10.0`** in `requirements.txt`, retrained and re-exported `best_flight_delay_model.joblib` with that exact version, and verified smooth cloud loading at [flightdelayml.streamlit.app](https://flightdelayml.streamlit.app).
+
+---
+
+## 🧠 Model Explainability
+
+Beyond aggregate metrics, the model is examined through individual prediction walkthroughs and error auditing:
+
+- **Live Reference Scenario (`JFK`, 17:00 local, AAL, Airbus A21N):** With `15°C` temperature, `10°C` dew point (`5°C` spread), and no precipitation, individual tree votes span values such as `42.3%`, `77.8%`, and `66.7%`. The 200-tree ensemble average outputs **`57.3%`**, sitting just above the **`0.5711`** alert cutoff and triggering a **High Delay Risk** alert.
+- **False-Positive Audit:** Raising the cutoff from `0.50` to `0.5711` removes **57 false alarms** (`156 → 99`) across 754 normal test flights.
+- **False-Negative Audit:** At `0.5711`, **81 out of 116** test disruptions go unflagged because single-hub boards cannot observe upstream inbound aircraft delays, destination thunderstorms, or national airspace flow restrictions.
+
+---
+
+## 📁 Project Outputs
+
+| File | Description |
+|---|---|
+| `master_flight_dataset.csv` | Integrated 4,350-row, 16-column dataset combining FlightAware, NOAA METAR, and Wikipedia |
+| `best_flight_delay_model.joblib` | Serialized Scikit-learn pipeline, `airports_ref` elevation/runway table, and `0.5711` cutoff |
+| `app.py` | Interactive Streamlit web application for live single-flight scenario scoring |
+| `Flight_Delay_OneClickRunner.ipynb` | Complete Google Colab notebook for scraping, EDA, training, evaluation, and export |
+| `requirements.txt` | Dependency specification with pinned `scikit-learn==1.10.0` for cloud parity |
+
+---
+
+## 💼 Business Applications
+
+| Application | Operational Benefit |
+|---|---|
+| Pre-takeoff disruption alerts | Flag higher-risk departures before passengers board or connections break |
+| Gate & crew scheduling | Support proactive buffer planning during `14:00–21:59` peak banks and wet weather |
+| Passenger notification triage | Focus proactive alerts on higher-probability disruptions while lowering false-alarm fatigue |
+| Scenario stress testing | Let operators test hub, aircraft, and weather shifts interactively via Streamlit |
+
+This system is designed as a decision-support signal alongside airline operations tools, not an autonomous dispatch or cancellation mechanism.
 
 ---
 
 ## 🚀 Getting Started
 
-### 1. Clone & Install Dependencies
+### Option 1 — Google Colab (Recommended)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1c9nngwIejcL-hS-kKmOBK4cCe2zqDdWP)
+
+1. Open the project notebook in Google Colab using the badge above.
+2. Connect to a Python runtime.
+3. Select **Runtime → Run all**.
+4. Allow the notebook to pull data from FlightAware, NOAA METAR, and Wikipedia (or load `master_flight_dataset.csv`).
+5. Inspect the EDA charts, 5-model benchmark, threshold analysis, and exported `.joblib` bundle.
+
+### Option 2 — Local Installation & Streamlit App
+
+Clone the repository and move into the project directory:
 
 ```bash
 git clone [https://github.com/arrmmirr/Flight_Delay_Prediction.git](https://github.com/arrmmirr/Flight_Delay_Prediction.git)
 cd Flight_Delay_Prediction
-
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
 ```
 
-Core dependencies listed in `requirements.txt`: `pandas`, `numpy`, `requests`, `beautifulsoup4`, `scikit-learn`, `joblib`, `matplotlib`, `seaborn`, and `streamlit`.
+Install the required packages (matching the Streamlit Cloud Scikit-learn version):
 
-*(Alternatively, open the repository in VS Code Dev Containers or GitHub Codespaces using `.devcontainer/devcontainer.json`.)*
+```bash
+pip install numpy pandas matplotlib seaborn scikit-learn==1.10.0 requests beautifulsoup4 joblib streamlit jupyter
+```
 
-### 2. Run the Streamlit App Locally
+Launch the interactive Streamlit application locally:
 
 ```bash
 streamlit run app.py
 ```
 
-### 3. Reproduce the Data & Modeling Pipeline
-
-Run each stage sequentially:
+Or open the notebook in Jupyter:
 
 ```bash
-# Step 1: Collect fresh raw flights, NOAA METAR weather, and airport specs
-python scripts/collect_data.py
+jupyter notebook
 ```
 
-- **Step 2:** Open and run `notebooks/01_scraping_and_eda.ipynb` to align weather observations, engineer features, and regenerate `data/processed/master_flight_dataset.csv`.
-- **Step 3:** Open and run `notebooks/02_model_training_and_evaluation.ipynb` to train all five models, tune the alert cutoff, and write `models/best_flight_delay_model.joblib`.
-- **One-Click Option:** Run `notebooks/Flight_Delay_Prediction_OneClickRunner.ipynb` locally or in [Google Colab](https://colab.research.google.com/drive/1RKp5bA-wdBolzYfxIgpxYrDFeZ-iEAHG).
+---
+
+## 🔄 Reproducibility
+
+- Single Scikit-learn `Pipeline` + `ColumnTransformer` shared identically across CV, test evaluation, and Streamlit serving.
+- Target column (`is_delayed`) strictly separated prior to fitting scalers or encoders.
+- Fold-isolated scaling and encoding inside 5-fold stratified cross-validation.
+- Out-of-fold threshold calibration keeping the held-out 870-flight test set untouched until final evaluation.
+- Version-pinned `scikit-learn==1.10.0` in `requirements.txt` eliminating pickle/Cython incompatibility (`Tree.__cinit__`) between training and production.
+- Bundled deployment artifact (`best_flight_delay_model.joblib`) storing pipeline, `airports_ref`, and decision threshold together.
 
 ---
 
-## 🛠️ Deployment Notes & Troubleshooting
-
-During Streamlit Cloud deployment, loading the serialized Random Forest artifact raised a `TypeError` in `Tree.__cinit__`.
-
-- **Root Cause:** Environment version skew — the model was originally serialized locally with **`scikit-learn 1.9.1`**, while Streamlit Cloud ran **`scikit-learn 1.10.0`** on **Python 3.14**.
-- **Resolution:** Pin `scikit-learn==1.10.0` in `requirements.txt`, retrain in the matching environment, and re-export `models/best_flight_delay_model.joblib`.
-
----
-
-## ⚠️ Limitations & Roadmap
+## 🔮 Limitations and Future Work
 
 ### Current Limitations
 
-- **Single-Hub Observability:** Relying solely on origin/hub surface conditions misses upstream and downstream disruptions, causing the model to miss **81 of 116** test-set disruptions.
-- **Proxy Disruption Label:** `is_delayed` combines reported disruptions with a ≥12-minute slow-block heuristic rather than official carrier-reported BTS 15-minute delay causes.
-- **Univariate Overlap:** Weather and peak-hour risk signals correlate and overlap; single-feature rates are descriptive rather than causal.
+- **Single-hub visibility:** Observing only the departure/reference hub leaves **81 of 116** test disruptions undetected due to unobservable off-hub causes.
+- **No destination weather or airspace alerts:** Arrival-airport storms and FAA ground delays are outside the current feature set.
+- **No tail-number tracking:** Incoming late aircraft propagation from prior legs is not modeled.
+- **Proxy/board-based label & static snapshot:** Relies on collected board statuses and ≥ 12-minute route-median slow blocks rather than multi-season FAA/BTS records, without chronological train–test splitting.
 
-### Planned Improvements
+### Future Improvements
 
-- [ ] **Destination & NAS Context:** Incorporate arrival-airport weather along with FAA Ground Delay Programs (GDP) and Ground Stops.
-- [ ] **Tail-Number Propagation:** Link sequential flight legs via aircraft tail numbers to capture inbound late-aircraft knock-on delays.
-- [ ] **Automated Drift Monitoring & Retraining:** Schedule periodic data collection, drift checks, and weekly retraining using GitHub Actions.
+- **Destination conditions:** Integrate arrival-airport NOAA METAR weather and FAA Ground Delay Program (GDP) / Ground Stop notices.
+- **Late-arriving aircraft:** Link sequential flight legs via aircraft tail numbers to capture cascading turnaround delays.
+- **Automated drift monitoring & retraining:** Schedule GitHub Actions workflows to detect data drift and retrain the pipeline weekly on fresh boards.
+- **Chronological validation & official labels:** Evaluate across seasonal shifts and align targets with official FAA/BTS 15-minute delay definitions where available.
 
 ---
 
-## 👥 Authors
+## 📚 References
 
-- **Armen Mirzoyan** — [@arrmmirr](https://github.com/arrmmirr)
-- **Hovsep Stepanyan**
+1. [FlightAware — Live Airport Flight Boards](https://www.flightaware.com/)
+2. [NOAA Aviation Weather Center — METAR Observations & API](https://aviationweather.gov/)
+3. [Wikipedia — Airport Elevation & Runway Data / Flight Cancellation and Delay](https://en.wikipedia.org/wiki/Flight_cancellation_and_delay)
+4. [Scikit-learn Documentation (`1.10.0`)](https://scikit-learn.org/stable/)
+5. [Streamlit Documentation](https://docs.streamlit.io/)
+6. [Joblib Documentation](https://joblib.readthedocs.io/)
+7. [Pandas Documentation](https://pandas.pydata.org/docs/)
+8. [BeautifulSoup Documentation](https://www.crummy.com/software/BeautifulSoup/bs4/doc/)
 
-Built as a Machine Learning project at the **French University in Armenia (UFAR)**.
+---
+
+<div align="center">
+
+## 👨‍💻 Authors
+
+### Armen Mirzoyan & Hovsep Stepanyan
+
+*Computer Science & Applied Mathematics · French University in Armenia (UFAR)*
+
+*Machine Learning · Data Science · Multi-Source Pipelines*
+
+[![GitHub](https://img.shields.io/badge/GitHub-Armen%20Mirzoyan-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/arrmmirr)
+[![Live App](https://img.shields.io/badge/Streamlit-flightdelayml.streamlit.app-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://flightdelayml.streamlit.app)
+
+---
+
+### ⭐ If you find this project interesting, consider giving the repository a star!
+
+*Developed as an academic machine learning project.*
+
+![Made with Python](https://img.shields.io/badge/Made%20with-Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![Made with Love](https://img.shields.io/badge/Made%20with-♡-E91E63?style=flat-square)
+![Academic Project](https://img.shields.io/badge/Academic%20Project-2026-6366F1?style=flat-square)
+
+</div>
